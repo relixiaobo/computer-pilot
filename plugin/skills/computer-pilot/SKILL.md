@@ -67,8 +67,11 @@ An already supplied exact PID needs no rediscovery. A successful generic
 
 ## Keep The Task Binding
 
-For repeated actions, reuse the supplied task launcher or create one in a
-fixed task directory.
+For repeated actions, reuse the supplied task launcher or create one in `$TMPDIR`
+(or a host scratch directory) rather than the current working directory so it never
+pollutes a Git repository or user folder. Use a task-unique path (for example,
+`"${TMPDIR:-/tmp}/pilot-${COMPUTER_PILOT_CLIENT_KEY:-task}"`) so concurrent tasks do
+not overwrite each other.
 Put the supplied binary, target and environment in it; resolve the helper path
 relative to this SKILL.md. Use this launcher for all commands, including help,
 `sdef` and `tell`, in subsequent shell calls. The host may provide a different output directory for each shell execution.
@@ -77,7 +80,8 @@ the shell that created the launcher or override them with a previous call's path
 No shell state needs to persist:
 
 ```bash
-cat > ./pilot <<'EOF'
+PILOT="${TMPDIR:-/tmp}/pilot-${COMPUTER_PILOT_CLIENT_KEY:-task}"
+cat > "$PILOT" <<'EOF'
 #!/bin/sh
 export CU_BIN="/verified/path/to/cu"
 export CU_APP="pid:89806"
@@ -86,7 +90,7 @@ export COMPUTER_PILOT_OUTPUT_DIR="${COMPUTER_PILOT_OUTPUT_DIR:-/absolute/task/ou
 # Preserve any caller-supplied COMPUTER_PILOT_HOME here too.
 exec /bin/sh /absolute/skill-directory/scripts/session.sh "$@"
 EOF
-chmod 700 ./pilot
+chmod 700 "$PILOT"
 # Invoke the first command chosen above; there is no mandatory snapshot here.
 ```
 
@@ -96,8 +100,8 @@ It preserves CLI verification and automatic snapshots. For known intermediate
 actions, `--no-snapshot` omits their output tree; only `click`, `type` and `key`
 accept `--no-verify`. Check the result at the group boundary. `tell` and `window`
 accept neither flag. Other commands keep ordinary arguments:
-`./pilot sdef "App Name"` accepts an app name or bundle identifier.
-`./pilot tell "App Name" '<expression>'` accepts an app name or bundle path;
+`"$PILOT" sdef "App Name"` accepts an app name or bundle identifier.
+`"$PILOT" tell "App Name" '<expression>'` accepts an app name or bundle path;
 AppleScript does not accept `pid:<PID>`.
 The helper does not bind `tell` to `CU_APP`. If exact process identity matters
 and scripting cannot address that instance unambiguously, keep the work on
@@ -105,7 +109,7 @@ PID-targeted UI commands. For multiple apps, keep separate bound launchers or
 pass each exact target explicitly using the same task client key.
 Use the launcher's absolute path if cwd changes; do not fall back to bare `cu`.
 When text begins with `-`, put all flags before the optional `--` separator:
-`./pilot type --no-snapshot --no-verify -- '- [x] done'`. The CLI also accepts
+`"$PILOT" type --no-snapshot --no-verify -- '- [x] done'`. The CLI also accepts
 a leading-hyphen text value directly; flags after `--` are always treated as
 text.
 
@@ -125,9 +129,9 @@ For example, if refs 7, 12 and 15 are the observed fields and Save button:
 
 ```bash
 set -e
-./pilot set-value 7 "Quarterly review" --no-snapshot
-./pilot set-value 12 "Draft" --no-snapshot
-./pilot click 15
+"$PILOT" set-value 7 "Quarterly review" --no-snapshot
+"$PILOT" set-value 12 "Draft" --no-snapshot
+"$PILOT" click 15
 ```
 
 Use the last action's snapshot as the group result. Stop when a new page,
@@ -185,8 +189,8 @@ Choose the group's final observation from what is already known:
 
   ```bash
   set -e
-  ./pilot click 15 --no-snapshot --no-verify
-  ./pilot wait --text "All records"
+  "$PILOT" click 15 --no-snapshot --no-verify
+  "$PILOT" wait --text "All records"
   ```
 
 The wait returns the destination snapshot and usable refs; that is the group's
@@ -315,7 +319,7 @@ what is complete and unverified, without claiming unobserved success.
 
 ## Output And Further Commands
 
-The helper defaults to concise JSON; bare `./pilot snapshot` sets a 200-element
+The helper defaults to concise JSON; bare `"$PILOT" snapshot` sets a 200-element
 limit. With other snapshot options, pass `--limit` if the CLI default of 50 is
 insufficient. Observations include unchanged controls and full values within
 their limit. Increase `--limit` when truncation hides needed content.
@@ -326,7 +330,7 @@ not a different state model.
 File outputs need an absolute task-owned output directory; read returned paths
 through the host's normal file capability.
 
-Use `./pilot <command> --help` only when syntax is genuinely unfamiliar or
+Use `"$PILOT" <command> --help` only when syntax is genuinely unfamiliar or
 ambiguous after an error; do not call help before a known command. Read only the relevant reference:
 
 - [commands.md](references/commands.md): CLI options and command inventory.
