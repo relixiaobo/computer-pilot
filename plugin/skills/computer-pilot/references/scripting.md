@@ -50,8 +50,8 @@ For mutations that need idempotent recovery, assign a request ID and verify by
 reading the object back. The helper accepts `--request-id` after the command:
 
 ```bash
-./pilot tell Calendar 'make new event at end of events of first calendar with properties {summary:"Review"}' --request-id "calendar-review-20260728"
-./pilot tell Calendar 'get summary of every event of first calendar'
+"$PILOT" tell Calendar 'make new event at end of events of first calendar with properties {summary:"Review"}' --request-id "calendar-review-20260728"
+"$PILOT" tell Calendar 'get summary of every event of first calendar'
 ```
 
 Expressions containing `activate` or System Events `keystroke`/`key code` are

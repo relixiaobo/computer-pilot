@@ -83,7 +83,7 @@ python3 - "$ROOT_DIR" "$TMP_ROOT" <<'PYTEST'
 import os, pathlib, subprocess, sys
 root, tmp = map(pathlib.Path, sys.argv[1:])
 text = (root / "plugin/skills/computer-pilot/SKILL.md").read_text()
-launcher = text.split("cat > ./pilot <<'EOF'\n", 1)[1].split("\nEOF", 1)[0]
+launcher = text.split('cat > "$PILOT" <<\'EOF\'\n', 1)[1].split("\nEOF", 1)[0]
 fake = tmp / "host-cu"
 fake.write_text('#!/bin/sh\nprintf "%s\\n" "$COMPUTER_PILOT_CLIENT_KEY" "$COMPUTER_PILOT_OUTPUT_DIR" "$COMPUTER_PILOT_INSTALL_ROOT" "$COMPUTER_PILOT_BIN_DIR" "$COMPUTER_PILOT_HOME"\n')
 fake.chmod(0o700)
